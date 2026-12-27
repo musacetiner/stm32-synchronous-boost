@@ -1,0 +1,568 @@
+Plecs {
+  Name          "ir2110_driver_test"
+  Version       "5.0"
+  CircuitModel  "ContStateSpace"
+  StartTime     "0.0"
+  TimeSpan      "1.0"
+  Timeout       ""
+  Solver        "auto"
+  MaxStep       "1e-3"
+  InitStep      "-1"
+  FixedStep     "2e-5"
+  Refine        "1"
+  ZCStepSize    "1e-9"
+  RelTol        "1e-3"
+  AbsTol        "-1"
+  TurnOnThreshold "0"
+  NonIdealSwitchResistance "1"
+  SyncFixedStepTasks "2"
+  UseSingleCommonBaseRate "2"
+  LossVariableLimitExceededMsg "3"
+  NegativeSwitchLossMsg "3"
+  DivisionByZeroMsg "3"
+  DatatypeOverflowMsg "3"
+  DatatypeInheritanceConflictMsg "2"
+  ContSampleTimeConflictMsg "2"
+  StiffnessDetectionMsg "2"
+  MaxConsecutiveZCs "1000"
+  AlgebraicLoopWithStateMachineMsg "3"
+  AssertionAction "1"
+  FixedPointDatatypeOverride "1"
+  InitializationCommands "Fsw = 100000;\nD_test = 0.3;   % LIN (PA8) duty, HIN (PB13) = 1-D minus dead time"
+  InitialState  "1"
+  SystemState   ""
+  JacobianComputation "2"
+  TaskingMode   "2"
+  TaskConfigurations "AAAACQAAAAABAAAACAAAAAAGAAAACABDAG8AcgBlAAAAAgAAAAAAAAAA"
+"BgBDAHAAdQAAAAIAAAAAAAAAAA4ARABlAGYAYQB1AGwAdAAAAAEAAQAAAAgATgBhAG0AZQAAAAoAA"
+"AAAEgBCAGEAcwBlACAAdABhAHMAawAAABQAUwBhAG0AcABsAGUAVABpAG0AZQAAAAoAAAAAAgAwAA"
+"AADgBUAGgAZQByAG0AYQBsAAAAAQAA"
+  CodeGenParameterInlining "2"
+  CodeGenInliningExceptions "AAAACwAAAAABAAAAEABDAG8AbgBzAHQAYQBuAHQ="
+  CodeGenFloatingPointFormat "1"
+  CodeGenAbsTimeUsageMsg "3"
+  CodeGenBaseName "ir2110_test"
+  CodeGenOutputDir ""
+  CodeGenExtraOpts ""
+  CodeGenTarget "STM32F3x"
+  CodeGenTargetSettings "AAAAfwAAAAAbQ29kZUdlblRhcmdldDo6U2V0dGluZ3NNYXAAAAAAA"
+"QAAABAAUwBUAE0AMwAyAEYAMwB4AAAAPgAAAA4AQQBkAGMAVgBSAGUAZgAAAAYAMwAuADMAAAAaAE"
+"EAbgBhAGwAbwBnAEYAbAB0AFMAaQBnADEAAAACADAAAAAaAEEAbgBhAGwAbwBnAEYAbAB0AFMAaQB"
+"nADIAAAACADAAAAAaAEEAbgBhAGwAbwBnAEYAbAB0AFMAaQBnADMAAAACADAAAAAeAEEAdQB0AG8A"
+"cAByAG8AYgBlAEQAZQB2AGkAYwBlAAAAAgAwAAAAEgBCAHUAaQBsAGQAVAB5AHAAZQAAAAIAMwAAA"
+"AgAQwBoAGkAcAAAAAIAMQAAABAAQwBoAGkAcABOAGEAbQBlAAAADABGADMAMAAzAHgAeAAAABAAQw"
+"BvAG0AcABPAHUAdAAxAAAAAgAxAAAAEABDAG8AbQBwAE8AdQB0ADIAAAACADEAAAAQAEMAbwBtAHA"
+"ATwB1AHQAMwAAAAIAMQAAABYAQwBvAG0AcABPAHUAdABQAGkAbgAxAAAAAgAwAAAAFgBDAG8AbQBw"
+"AE8AdQB0AFAAaQBuADIAAAACADAAAAAWAEMAbwBtAHAATwB1AHQAUABpAG4AMwAAAAIAMAAAABgAQ"
+"wBvAG0AcABPAHUAdABQAG8AcgB0ADEAAAACADEAAAAYAEMAbwBtAHAATwB1AHQAUABvAHIAdAAyAA"
+"AAAgAxAAAAGABDAG8AbQBwAE8AdQB0AFAAbwByAHQAMwAAAAIAMQAAAAYAQwBwAHUAAAACADEAAAA"
+"WAEQAZQBiAHUAZwBGAHIAZQBlAHoAZQAAAAIAMQAAAA4ARABlAGIAdQBnAEkAZgAAAAIAMQAAABoA"
+"RQBYAFQARQBSAE4AQQBMAF8ATQBPAEQARQAAAAIAMQAAABIARQB4AHQAQwBsAGsATQBIAHoAAAACA"
+"DgAAAAiAEUAeAB0AE0AbwBkAGUAQgB1AGYAZgBlAHIAUwBpAHoAZQAAAAYANAAwADAAAAAgAEUAeA"
+"B0AE0AbwBkAGUAVQBhAHIAdABSAHgAUABpAG4AAAACADMAAAAiAEUAeAB0AE0AbwBkAGUAVQBhAHI"
+"AdABSAHgAUABvAHIAdAAAAAIAMQAAACAARQB4AHQATQBvAGQAZQBVAGEAcgB0AFQAeABQAGkAbgAA"
+"AAIAMgAAACIARQB4AHQATQBvAGQAZQBVAGEAcgB0AFQAeABQAG8AcgB0AAAAAgAxAAAAGABGAHUAb"
+"ABsAEMAaABpAHAATgBhAG0AZQAAAAwARgAzADAAMwBSAEUAAAAcAEcAZQBuAGUAcgBhAHQAZQBQAG"
+"kAbgBNAGEAcAAAAAIAMQAAABQASQBuAHMAdABhAGwAbABEAGkAcgAAAAAAAAAgAE0AZQBtAG8AcgB"
+"5AFMAaQB6AGUARgAzADAAMwB4AHgAAAACADEAAAAgAE0AZQBtAG8AcgB5AFMAaQB6AGUARgAzADMA"
+"NAB4AHgAAAACADEAAAAcAE4AZQBlAGQAcwBBAHUAdABvAHAAcgBvAGIAZQAAAAIAMAAAABoATwBwA"
+"GUAbgBPAGMAZABDAG8AbgBmAGkAZwAAAAIAMQAAACIATwBwAGUAbgBPAGMAZABTAGMAcgBpAHAAdA"
+"BQAGEAdABoAAAAAAAAACIAUABhAGMAawBhAGcAZQBTAGkAegBlAEYAMwAwADMAeAB4AAAAAgAxAAA"
+"AIgBQAGEAYwBrAGEAZwBlAFMAaQB6AGUARgAzADMANAB4AHgAAAACADEAAAASAFAAbwBsAGEAcgBp"
+"AHQAeQAxAAAAAgAyAAAAEgBQAG8AbABhAHIAaQB0AHkAMgAAAAIAMgAAABIAUABvAGwAYQByAGkAd"
+"AB5ADMAAAACADIAAAAMAFAAcgBvAGcASQBmAAAAAgAxAAAAIABTAGEAbQBwAGwAZQBUAGkAbQBlAF"
+"IAZQBsAFQAbwBsAAAABAAxADAAAAASAFMAZQBuAHMAZQBQAGkAbgAxAAAAAgAwAAAAEgBTAGUAbgB"
+"zAGUAUABpAG4AMgAAAAIAMAAAABIAUwBlAG4AcwBlAFAAaQBuADMAAAACADAAAAAUAFMAZQBuAHMA"
+"ZQBQAG8AcgB0ADEAAAACADEAAAAUAFMAZQBuAHMAZQBQAG8AcgB0ADIAAAACADEAAAAUAFMAZQBuA"
+"HMAZQBQAG8AcgB0ADMAAAACADEAAAAYAFMAZQByAGkAYQBsAE4AdQBtAGIAZQByAAAAAAAAACQAUw"
+"BlAHIAaQBhAGwATgB1AG0AYgBlAHIAUwB0AHIAaQBuAGcAAAAAAAAAJgBTAHAAZQBjAGkAZgB5AFM"
+"AZQByAGkAYQBsAE4AdQBtAGIAZQByAAAAAgAwAAAAEgBTAHkAcwBDAGwAawBNAEgAegAAAAQANwAy"
+"AAAAGgBUAEEAUgBHAEUAVABfAEQARQBWAEkAQwBFAAAAHgA1AHwAbABvAGMAYQBsAGgAbwBzAHQAf"
+"AAwAHwAMAAAABQAVABhAHIAZwBlAHQATgBhAG0AZQAAABAAUwBUAE0AMwAyAEYAMwB4AAAAFgBUAG"
+"EAcwBrAEYAcgBlAHEAVABvAGwAAAACADEAAAAaAFQAYQBzAGsAUwBjAGgAZQBkAHUAbABlAHIAAAA"
+"CADIAAAAUAFQAaAByAGUAcwBoAG8AbABkADEAAAAGADAALgAwAAAAFABUAGgAcgBlAHMAaABvAGwA"
+"ZAAyAAAABgAwAC4AMAAAABQAVABoAHIAZQBzAGgAbwBsAGQAMwAAAAYAMAAuADAAAABKAFUAUwBFA"
+"F8ARABBAFQAQQBfAFQAWQBQAEUAUwBfAEYATwBSAF8AVABVAE4AQQBCAEwARQBfAFAAQQBSAEEATQ"
+"BFAFQARQBSAFMAAAACADEAAAA0AFUAUwBFAF8AUwBUAEEAUgBUAF8AVABJAE0ARQBfAEkATgBfAEk"
+"ATgBJAFQAXwBGAEMATgAAAAIAMAAAABIAVQBzAGUASQBuAHQATwBzAGMAAAACADE="
+  ExtendedMatrixPrecision "1"
+  MatrixSignificanceCheck "2"
+  RemoveUnusedStateSpaceOutputs "2"
+  EnableStateSpaceSplitting "2"
+  DisplayStateSpaceSplitting "1"
+  DiscretizationMethod "1"
+  ExternalModeSettings "AAAAfwAAAAAYQ29kZUdlblRhcmdldDo6U2V0dGluZ3MAAAAABwAAAB"
+"QARABlAGMAaQBtAGEAdABpAG8AbgAAAAIAMQAAABQATgB1AG0AUwBhAG0AcABsAGUAcwAAAAgAOAA"
+"xADkAMgAAABYAUgBlAGYAcgBlAHMAaABSAGEAdABlAAAABAAyADAAAAAWAFMAZQBuAHMAaQB0AGkA"
+"dgBpAHQAeQAAAAIAMAAAABwAVAByAGkAZwBnAGUAcgBDAGgAYQBuAG4AZQBsAAAABAAtADEAAAAYA"
+"FQAcgBpAGcAZwBlAHIARABlAGwAYQB5AAAAAgAwAAAAGABUAHIAaQBnAGcAZQByAFYAYQBsAHUAZQ"
+"AAAAIAMA=="
+  AlgebraicLoopMethod "1"
+  AlgebraicLoopTolerance "1e-6"
+  ScriptsDialogGeometry ""
+  ScriptsDialogSplitterPos "0"
+  MixedSignalSolverBypassOperatingPoint "1"
+  MixedSignalSolverInitialConditions "2"
+  MixedSignalSolverMaxNewtonIterations "25"
+  MixedSignalSolverNumThreads "-1"
+  OperatingPointMaxNewtonIterations "50"
+  OperatingPointRelativeNewtonTolerance "1e-3"
+  OperatingPointAbsoluteNewtonTolerance "1e-12"
+  OperatingPointNodalVoltageNewtonTolerance "1e-6"
+  SpiceTemperature "27"
+  NetlistParserDetails "2"
+  InvalidNetlistFunctionEvaluationMsg "1"
+  IncompatibleInitialConditionMsg "2"
+  Terminal {
+    Type          Output
+    Index         "1"
+  }
+  Terminal {
+    Type          Output
+    Index         "2"
+  }
+  Terminal {
+    Type          Input
+    Index         "1"
+  }
+  Schematic {
+    Location      [-206, 109; 1121, 655]
+    ZoomFactor    1.14437
+    SliderPosition [0, 87]
+    ShowBrowser   off
+    BrowserWidth  100
+    Component {
+      Type          Reference
+      SrcComponent  "STM32_Lib/Digital Out"
+      Name          "LED"
+      Show          on
+      Position      [985, 195]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-25, -20; 25, 20]
+      Parameter {
+        Variable      "Port"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Pin"
+        Value         "5"
+        Show          off
+      }
+      Parameter {
+        Variable      "OutputType"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TargetPortIndices"
+        Value         "1"
+        Show          off
+      }
+      Terminal {
+        Type          Input
+        Position      [-25, 0]
+        Direction     left
+      }
+    }
+    Component {
+      Type          Reference
+      SrcComponent  "STM32_Lib/PWM"
+      Name          "PWM"
+      Show          on
+      Position      [1030, 430]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-25, -35; 25, 35]
+      Parameter {
+        Variable      "TimUnit"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CarrierType"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CarrierFreq"
+        Value         "100000"
+        Show          off
+      }
+      Parameter {
+        Variable      "CarrierFreqTol"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "DeadTimeVar"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "DeadTime"
+        Value         "150e-9"
+        Show          off
+      }
+      Parameter {
+        Variable      "DeadTimeMin"
+        Value         "0.1e-6"
+        Show          off
+      }
+      Parameter {
+        Variable      "ShowEnable"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "FswVar"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch1Mode"
+        Value         "3"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch1Pol"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch1Port"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch1Pin"
+        Value         "8"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch1NPort"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch1NPin"
+        Value         "13"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch2Mode"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch2Pol"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch2Port"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch2Pin"
+        Value         "9"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch2NPort"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch2NPin"
+        Value         "14"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch3Mode"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch3Pol"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch3Port"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch3Pin"
+        Value         "10"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch3NPort"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch3NPin"
+        Value         "15"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch4Mode"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch4Pol"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch4Port"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch4Pin"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch4NPort"
+        Value         "3"
+        Show          off
+      }
+      Parameter {
+        Variable      "Ch4NPin"
+        Value         "5"
+        Show          off
+      }
+      Parameter {
+        Variable      "ExternalSync"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "SyncTriggerType"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "AdcTrigger"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TaskTrigger"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "RepCtrPeriod"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "RepCtrEvent"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "RepCtrEventViewOnly"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "AllowProtection"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "BreakMode"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "BreakPort"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "BreakPin"
+        Value         "6"
+        Show          off
+      }
+      Parameter {
+        Variable      "TargetPortIndices"
+        Value         "2"
+        Show          off
+      }
+      Terminal {
+        Type          Input
+        Position      [-25, 0]
+        Direction     left
+      }
+      Terminal {
+        Type          EventOutput
+        Position      [29, 15]
+        Direction     right
+      }
+      Terminal {
+        Type          EventOutput
+        Position      [29, -15]
+        Direction     right
+      }
+      Terminal {
+        Type          Input
+        Position      [-25, -20]
+        Direction     left
+      }
+      Terminal {
+        Type          Input
+        Position      [-25, 10]
+        Direction     left
+      }
+      Terminal {
+        Type          EventInput
+        Position      [0, -35]
+        Direction     up
+      }
+      Terminal {
+        Type          Input
+        Position      [-25, 20]
+        Direction     left
+      }
+    }
+    Component {
+      Type          Reference
+      SrcComponent  "STM32_Lib/Timer"
+      Name          "Timer"
+      Show          on
+      Position      [405, 370]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-25, -25; 25, 25]
+      Parameter {
+        Variable      "Freq"
+        Value         "50000"
+        Show          off
+      }
+      Parameter {
+        Variable      "FreqTol"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TargetPortIndices"
+        Value         ""
+        Show          off
+      }
+      Terminal {
+        Type          EventOutput
+        Position      [29, 15]
+        Direction     right
+      }
+      Terminal {
+        Type          EventOutput
+        Position      [29, -15]
+        Direction     right
+      }
+    }
+    Component {
+      Type          Reference
+      SrcComponent  "STM32_Lib/Control Task\\nTrigger"
+      Name          "Control Task\nTrigger"
+      Show          on
+      Position      [490, 385]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+    }
+    Component {
+      Type          PulseGenerator
+      Name          "Pulse\nGenerator"
+      Show          on
+      Position      [895, 195]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Hi"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Lo"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "f"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "DutyCycle"
+        Value         "0.5"
+        Show          off
+      }
+      Parameter {
+        Variable      "Delay"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          Constant
+      Name          "Duty"
+      Show          on
+      Position      [905, 430]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-10, -10; 10, 10]
+      Parameter {
+        Variable      "Value"
+        Value         "D_test"
+        Show          on
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "8"
+        Show          off
+      }
+    }
+    Connection {
+      Type          Event
+      SrcComponent  "Timer"
+      SrcTerminal   1
+      DstComponent  "Control Task\nTrigger"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Pulse\nGenerator"
+      SrcTerminal   1
+      DstComponent  "LED"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Duty"
+      SrcTerminal   1
+      DstComponent  "PWM"
+      DstTerminal   1
+    }
+  }
+}

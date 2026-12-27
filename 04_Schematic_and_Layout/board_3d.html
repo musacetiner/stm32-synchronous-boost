@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boost converter perfboard 3D</title>
+<meta name="claude:search" content="Rotatable 3D view of a synchronous boost converter laid out on a 60×80 mm perfboard. Parts are on the top side and shiny silver solder traces on the bottom; drag to rotate, scroll to zoom, with top, bottom and perspective view buttons. Perfboard, PCB layout, solder plan.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f0,#101614);--ink:light-dark(#14201c,#e6efeb);--panel:light-dark(#ffffffd9,#18221fd9);--acc:#0d7a54}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Overpass",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+#v{position:fixed;inset:0}
+header{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none;z-index:2}
+header h1{font-size:20px;line-height:1.1;margin:0 8px 0 0;font-weight:800;background:var(--panel);padding:8px 12px;border-radius:10px;pointer-events:auto}
+.bar{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+button{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #0003;background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#tip{position:fixed;pointer-events:none;background:#111e;color:#fff;font-size:13px;padding:6px 9px;border-radius:7px;display:none;z-index:3}
+#help{position:fixed;left:12px;bottom:12px;background:var(--panel);padding:8px 12px;border-radius:10px;font-size:13px;max-width:440px;z-index:2}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
+</style>
+<div id="load">Loading 3D view…</div>
+<div id="v"></div>
+<header>
+  <h1>Synchronous boost board · 60×80 mm</h1>
+  <div class="bar">
+    <button id="bTop">Top</button>
+    <button id="bBot">Bottom (solder)</button>
+    <button id="bIso">Perspective</button>
+    <button id="tParts" aria-pressed="true">Parts</button>
+    <button id="tWires" aria-pressed="true">Top wires</button>
+    <button id="tSink" aria-pressed="true">Heatsinks</button>
+  </div>
+</header>
+<div id="tip"></div>
+<div id="help">Drag: rotate · Wheel / two fingers: zoom · Right-click: pan · Hover a part to see its name</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D = {"comps": [{"ref": "J1", "val": "INPUT 5 V", "pins": {"+": [1, 4], "−": [1, 6]}, "body": ["rect", 0.3, 3.0, 1.7, 7.0]}, {"ref": "Cin", "val": "100 µF", "pins": {"+": [13, 3], "−": [13, 5]}, "body": ["circ", 13, 4, 1.25]}, {"ref": "Cin2", "val": "100 nF", "pins": {"1": [14, 3], "2": [14, 5]}, "body": ["rect", 13.65, 3.0, 14.35, 5.0]}, {"ref": "L1", "val": "36 µH (upright)", "pins": {"VA": [18, 3], "SW": [20, 3]}, "body": ["rect", 14.6, 1.0, 23.6, 4.7]}, {"ref": "Rs", "val": "10 mΩ (bottom side)", "pins": {"1": [9, 6], "2": [9, 7]}, "body": ["rect", 8.7, 5.9, 9.3, 7.1]}, {"ref": "Ds", "val": "1N5822 (upright)", "pins": {"K": [24, 4], "A": [24, 7]}, "body": ["circ", 24, 4, 1.0]}, {"ref": "Q1", "val": "IRFZ44N low-side", "pins": {"G": [27, 3], "D": [27, 4], "S": [27, 5]}, "body": ["rect", 26.2, 2.0, 27.8, 6.0]}, {"ref": "Q2", "val": "IRFZ44N high-side", "pins": {"G": [27, 8], "D": [27, 9], "S": [27, 10]}, "body": ["rect", 26.2, 7.0, 27.8, 11.0]}, {"ref": "C1", "val": "470 µF", "pins": {"−": [21, 7], "+": [21, 9]}, "body": ["circ", 21, 8, 2.0]}, {"ref": "C2a", "val": "1 µF film", "pins": {"1": [25, 7], "2": [25, 9]}, "body": ["rect", 24.55, 6.7, 25.45, 9.3]}, {"ref": "C2b", "val": "1 µF film", "pins": {"1": [17, 7], "2": [17, 9]}, "body": ["rect", 16.55, 6.7, 17.45, 9.3]}, {"ref": "C2c", "val": "1 µF film", "pins": {"1": [16, 7], "2": [16, 9]}, "body": ["rect", 15.55, 6.7, 16.45, 9.3]}, {"ref": "J2", "val": "OUTPUT 12 V", "pins": {"+": [27, 12], "−": [27, 14]}, "body": ["rect", 26.3, 11.1, 27.7, 14.9]}, {"ref": "R4", "val": "56 k", "pins": {"1": [24, 11], "2": [20, 11]}, "body": ["rect", 20.6, 10.7, 23.4, 11.3]}, {"ref": "R9", "val": "10 k", "pins": {"1": [19, 11], "2": [19, 13]}, "body": ["rect", 18.7, 11.4, 19.3, 12.6]}, {"ref": "C3", "val": "1.5 nF", "pins": {"1": [18, 11], "2": [18, 13]}, "body": ["rect", 17.7, 11.4, 18.3, 12.6]}, {"ref": "PA0", "val": "pin", "pins": {"": [17, 11]}, "body": ["rect", 16.6, 10.6, 17.4, 11.4]}, {"ref": "R5", "val": "100 Ω", "pins": {"1": [9, 9], "2": [9, 13]}, "body": ["rect", 8.7, 9.6, 9.3, 12.4]}, {"ref": "C4", "val": "1 nF", "pins": {"1": [8, 13], "2": [8, 15]}, "body": ["rect", 7.7, 13.4, 8.3, 14.6]}, {"ref": "PA7", "val": "pin", "pins": {"": [7, 13]}, "body": ["rect", 6.6, 12.6, 7.4, 13.4]}, {"ref": "U1", "val": "IR2110 (socket)", "pins": {"1 LO": [21, 20], "2 COM": [21, 19], "3 VCC": [21, 18], "4": [21, 17], "5 VS": [21, 16], "6 VB": [21, 15], "7 HO": [21, 14], "8": [18, 14], "9 VDD": [18, 15], "10 HIN": [18, 16], "11 SD": [18, 17], "12 LIN": [18, 18], "13 VSS": [18, 19], "14": [18, 20]}, "body": ["rect", 18.4, 13.5, 20.6, 20.5]}, {"ref": "R2", "val": "22 Ω", "pins": {"1": [22, 14], "2": [25, 14]}, "body": ["rect", 22.6, 13.7, 24.4, 14.3]}, {"ref": "Cb", "val": "1 µF film", "pins": {"1": [23, 15], "2": [23, 17]}, "body": ["rect", 22.6, 14.7, 23.4, 17.3]}, {"ref": "Db", "val": "1N5819", "pins": {"K": [24, 15], "A": [24, 18]}, "body": ["rect", 23.7, 15.6, 24.3, 17.4]}, {"ref": "C5", "val": "10 µF", "pins": {"+": [22, 18], "−": [22, 19]}, "body": ["circ", 22.0, 18.5, 0.55]}, {"ref": "C6", "val": "100 nF", "pins": {"1": [23, 18], "2": [23, 19]}, "body": ["rect", 22.7, 17.8, 23.3, 19.2]}, {"ref": "R1", "val": "22 Ω", "pins": {"1": [22, 20], "2": [25, 20]}, "body": ["rect", 22.6, 19.7, 24.4, 20.3]}, {"ref": "J3", "val": "+12 V (ATX)", "pins": {"+": [27, 17], "−": [27, 19]}, "body": ["rect", 26.3, 16.1, 27.7, 19.9]}, {"ref": "C7", "val": "100 nF", "pins": {"1": [14, 15], "2": [14, 17]}, "body": ["rect", 13.7, 15.4, 14.3, 16.6]}, {"ref": "H1", "val": "Nucleo", "pins": {"3V3": [15, 15], "PB13": [15, 16], "GND": [15, 17], "PA8": [15, 18], "GND ": [15, 19]}, "body": ["rect", 14.6, 14.6, 15.4, 19.4]}], "traces": {"VA": [[[1, 4], [1, 3], [18, 3]]], "GSIG": [[[1, 6], [9, 6]], [[5, 6], [5, 5], [14, 5]], [[2, 6], [2, 21], [27, 21]], [[8, 15], [8, 21]], [[14, 17], [14, 21]], [[27, 19], [27, 21]], [[15, 17], [14, 17]], [[14, 19], [15, 19]], [[18, 17], [15, 17]], [[18, 19], [15, 19]]], "GPOW": [[[9, 7], [26, 7], [26, 5], [27, 5]], [[14, 7], [14, 13], [26, 13], [26, 14], [27, 14]]], "SW": [[[20, 3], [20, 4], [27, 4]]], "VOUT": [[[16, 9], [27, 9]], [[25, 9], [25, 12], [27, 12]], [[24, 11], [25, 11]]], "FB": [[[17, 11], [20, 11]]], "KEL": [[[9, 7], [9, 9]], [[7, 13], [9, 13]]], "HO": [[[21, 14], [22, 14]]], "VB": [[[21, 15], [24, 15]]], "VS": [[[21, 16], [22, 16], [22, 17], [23, 17]]], "VCC": [[[21, 18], [26, 18], [26, 17], [27, 17]]], "COM": [[[21, 19], [23, 19]]], "LO": [[[21, 20], [22, 20]]], "V33": [[[18, 15], [14, 15]]], "HIN": [[[18, 16], [15, 16]]], "LIN": [[[18, 18], [15, 18]]]}, "thick": ["GPOW", "GSIG", "SW", "VA", "VIN", "VOUT"], "wires": [{"name": "SW bridge (thick)", "a": [27, 10], "b": [27, 4], "color": "#ff7f0e"}, {"name": "Q1 gate", "a": [25, 20], "b": [27, 3], "color": "#bcbd22"}, {"name": "COM→Q1 S", "a": [22, 19], "b": [27, 5], "color": "#d62728"}, {"name": "Q2 gate", "a": [25, 14], "b": [27, 8], "color": "#bcbd22"}, {"name": "VS→Q2 S", "a": [22, 16], "b": [27, 10], "color": "#ff9896"}]};
+const P = 2.54, BT = 1.6;               // pitch, board thickness (mm)
+const NX = 27, NY = 21;
+const X = x => (x - (NX + 1) / 2) * P;  // hole -> mm (x right)
+const Z = y => (y - (NY + 1) / 2) * P;  // hole -> mm (z toward viewer = down the board)
+const TOP = BT / 2, BOT = -BT / 2;
+
+const host = document.getElementById('v');
+const R = new THREE.WebGLRenderer({antialias: true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.outputEncoding = THREE.sRGBEncoding;
+R.toneMapping = THREE.ACESFilmicToneMapping;
+R.toneMappingExposure = 0.95;
+host.appendChild(R.domElement);
+document.getElementById('load').remove();
+
+const S = new THREE.Scene();
+const dark = matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.dataset.theme === 'dark';
+S.background = new THREE.Color(document.documentElement.dataset.theme === 'light' ? 0xeef1f0 : dark ? 0x101614 : 0xeef1f0);
+
+const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+const ctl = new THREE.OrbitControls(cam, R.domElement);
+ctl.enableDamping = true; ctl.dampingFactor = 0.08;
+
+// environment for shiny metal
+{
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x404448);
+  const g = new THREE.BoxGeometry(1, 1, 1);
+  const lamp = (c, x, y, z, sx, sy, sz) => {
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: c}));
+    m.position.set(x, y, z); m.scale.set(sx, sy, sz); env.add(m);
+  };
+  lamp(0xffffff, 0, 30, 0, 40, 1, 40);
+  lamp(0xbfd8ff, -30, 5, 0, 1, 20, 40);
+  lamp(0xfff0d8, 30, 5, 10, 1, 20, 30);
+  lamp(0x9aa0a6, 0, -30, 0, 60, 1, 60);
+  const pm = new THREE.PMREMGenerator(R);
+  S.environment = pm.fromScene(env, 0.04).texture;
+}
+S.add(new THREE.HemisphereLight(0xffffff, 0x334433, 0.35));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(60, 120, 80); S.add(sun);
+const sun2 = new THREE.DirectionalLight(0xffffff, 0.5); sun2.position.set(-60, -120, -60); S.add(sun2);
+
+const M = (color, rough = 0.6, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({color: new THREE.Color(color).convertSRGBToLinear(), roughness: rough, metalness: metal, envMapIntensity: metal ? 1.0 : 0.5, ...extra});
+const mBoard = M(0x1f8a57, 0.55, 0);
+const mPad = M(0xe6e8ea, 0.18, 1);
+const mSolder = M(0xf2f4f6, 0.08, 1);
+const mCopper = M(0xc8743a, 0.3, 1);
+const mBlack = M(0x1c1c1c, 0.5, 0);
+const mMetal = M(0xd0d4d8, 0.25, 1);
+const mGold = M(0xf0c24a, 0.25, 1);
+
+const parts = new THREE.Group(), wires = new THREE.Group(), sink = new THREE.Group();
+S.add(parts, wires, sink);
+const pickables = [];
+function tag(obj, label) { obj.traverse(o => { if (o.isMesh) { o.userData.label = label; pickables.push(o); } }); return obj; }
+
+// ---------- board ----------
+{
+  const w = 80, h = 60;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2, -h / 2); shape.lineTo(w / 2, -h / 2); shape.lineTo(w / 2, h / 2); shape.lineTo(-w / 2, h / 2); shape.lineTo(-w / 2, -h / 2);
+  for (let x = 1; x <= NX; x++) for (let y = 1; y <= NY; y++) {
+    const hp = new THREE.Path(); hp.absarc(X(x), Z(y), 0.5, 0, Math.PI * 2, true); shape.holes.push(hp);
+  }
+  for (const [sx, sy] of [[-37, -27], [37, -27], [-37, 27], [37, 27]]) {
+    const hp = new THREE.Path(); hp.absarc(sx, sy, 1.5, 0, Math.PI * 2, true); shape.holes.push(hp);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, {depth: BT, bevelEnabled: false, curveSegments: 10});
+  geo.rotateX(Math.PI / 2); geo.translate(0, TOP, 0);
+  const b = new THREE.Mesh(geo, mBoard); S.add(b);
+
+  // pads (both sides) as instanced rings
+  const ring = new THREE.RingGeometry(0.5, 0.95, 18); ring.rotateX(-Math.PI / 2);
+  const n = NX * NY * 2, im = new THREE.InstancedMesh(ring, mPad, n);
+  const m4 = new THREE.Matrix4(); let i = 0;
+  for (let x = 1; x <= NX; x++) for (let y = 1; y <= NY; y++) {
+    m4.makeTranslation(X(x), TOP + 0.02, Z(y)); im.setMatrixAt(i++, m4);
+    const f = new THREE.Matrix4().makeRotationX(Math.PI); f.setPosition(X(x), BOT - 0.02, Z(y)); im.setMatrixAt(i++, f);
+  }
+  S.add(im);
+  // edge strips
+  const strip = new THREE.BoxGeometry(1.6, 0.05, 2.1);
+  for (const xe of [-37.2, 37.2]) for (let y = 1; y <= NY; y++) for (const yy of [TOP + 0.03, BOT - 0.03]) {
+    const s = new THREE.Mesh(strip, mPad); s.position.set(xe, yy, Z(y)); S.add(s);
+  }
+}
+
+// ---------- solder traces on bottom ----------
+const thick = new Set(D.thick);
+const NETNAME = {VIN: 'Input (before fuse)', VA: '5 V', GSIG: 'GND_signal', GPOW: 'GND_power', SW: 'SW', VOUT: '12 V output',
+  FB: 'Feedback → PA0', KEL: 'Kelvin → PA7', HO: 'HO', LO: 'LO', VB: 'VB', VS: 'VS', VCC: '+12 V driver', COM: 'COM',
+  V33: '3,3 V', HIN: 'HIN ← PB13', LIN: 'LIN ← PA8'};
+const pinSet = new Set();
+for (const c of D.comps) for (const p of Object.values(c.pins)) pinSet.add(p.join(','));
+for (const [net, polys] of Object.entries(D.traces)) {
+  const r = thick.has(net) ? 0.75 : 0.42;
+  const label = 'Solder trace: ' + (NETNAME[net] || net);
+  for (const poly of polys) {
+    for (let k = 0; k < poly.length - 1; k++) {
+      const a = new THREE.Vector3(X(poly[k][0]), BOT - r * 0.55, Z(poly[k][1]));
+      const b = new THREE.Vector3(X(poly[k + 1][0]), BOT - r * 0.55, Z(poly[k + 1][1]));
+      const len = a.distanceTo(b);
+      const g = new THREE.CylinderGeometry(r, r, len, 14, 1, false);
+      const m = new THREE.Mesh(g, mSolder);
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      S.add(tag(m, label));
+    }
+    for (const p of poly) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 14, 10), mSolder);
+      s.position.set(X(p[0]), BOT - r * 0.55, Z(p[1])); s.scale.y = 0.7; S.add(tag(s, label));
+    }
+  }
+}
+// solder joints (cones) under every pin
+for (const k of pinSet) {
+  const [x, y] = k.split(',').map(Number);
+  const g = new THREE.ConeGeometry(1.0, 1.1, 18); g.rotateX(Math.PI);
+  const s = new THREE.Mesh(g, mSolder); s.position.set(X(x), BOT - 0.55, Z(y)); S.add(s);
+  const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.6, 8), mMetal);
+  lead.position.set(X(x), BOT - 1.5, Z(y)); S.add(lead);
+}
+// shunt on bottom
+{
+  const sh = D.comps.find(c => c.ref === 'Rs');
+  const [a, b] = Object.values(sh.pins);
+  const m = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 3.2), mBlack); m.add(body);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.62, 0.5), mMetal); e.position.z = s * 1.35; m.add(e); }
+  m.position.set(X(a[0]), BOT - 1.7, (Z(a[1]) + Z(b[1])) / 2);
+  S.add(tag(m, 'Rs · 10 mΩ shunt (bottom side, across two pads)'));
+}
+
+// ---------- components ----------
+const cyl = (r, h, mat, seg = 24) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
+const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+function legsUp(pins, h = 1.5) {
+  const g = new THREE.Group();
+  for (const p of pins) { const l = cyl(0.3, h, mMetal, 8); l.position.set(X(p[0]), TOP + h / 2, Z(p[1])); g.add(l); }
+  return g;
+}
+function axial(a, b, r, len, mat, band, lift = 0.9) {
+  const g = new THREE.Group();
+  const A = new THREE.Vector3(X(a[0]), TOP + lift + r, Z(a[1])), B = new THREE.Vector3(X(b[0]), TOP + lift + r, Z(b[1]));
+  const mid = A.clone().add(B).multiplyScalar(0.5), dir = B.clone().sub(A).normalize();
+  const body = cyl(r, len, mat, 20); body.position.copy(mid); body.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); g.add(body);
+  if (band) { const bd = cyl(r * 1.04, len * 0.12, band, 20); bd.position.copy(mid).add(dir.clone().multiplyScalar(-len * 0.36)); bd.quaternion.copy(body.quaternion); g.add(bd); }
+  const wireLen = A.distanceTo(B);
+  const w = cyl(0.28, wireLen, mMetal, 8); w.position.copy(mid); w.quaternion.copy(body.quaternion); g.add(w);
+  for (const P0 of [A, B]) { const d = cyl(0.28, lift + r, mMetal, 8); d.position.set(P0.x, TOP + (lift + r) / 2, P0.z); g.add(d); }
+  return g;
+}
+function radialCap(p1, p2, r, h, mat, topMat) {
+  const g = new THREE.Group();
+  const cx = (X(p1[0]) + X(p2[0])) / 2, cz = (Z(p1[1]) + Z(p2[1])) / 2;
+  const c = cyl(r, h, mat, 32); c.position.set(cx, TOP + 0.6 + h / 2, cz); g.add(c);
+  const t = cyl(r * 0.92, 0.2, topMat || mMetal, 32); t.position.set(cx, TOP + 0.6 + h + 0.1, cz); g.add(t);
+  const stripe = box(r * 0.5, h * 0.98, 0.2, M(0xdddddd, 0.5)); stripe.position.set(cx, TOP + 0.6 + h / 2, cz + r * 0.99); g.add(stripe);
+  g.add(legsUp([p1, p2], 0.8));
+  return g;
+}
+function boxCap(p1, p2, w, h, d, mat) {
+  const g = new THREE.Group();
+  const cx = (X(p1[0]) + X(p2[0])) / 2, cz = (Z(p1[1]) + Z(p2[1])) / 2;
+  const b = box(w, h, d, mat); b.position.set(cx, TOP + 0.8 + h / 2, cz);
+  if (p1[0] === p2[0]) b.rotation.y = Math.PI / 2;
+  g.add(b); g.add(legsUp([p1, p2], 0.9)); return g;
+}
+function disc(p1, p2) {
+  const g = new THREE.Group();
+  const cx = (X(p1[0]) + X(p2[0])) / 2, cz = (Z(p1[1]) + Z(p2[1])) / 2;
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 1.6, 26), M(0xe08a2c, 0.45));
+  d.rotation.z = Math.PI / 2; d.position.set(cx, TOP + 4.2, cz);
+  if (p1[0] === p2[0]) d.rotation.set(0, Math.PI / 2, Math.PI / 2);
+  g.add(d); g.add(legsUp([p1, p2], 3)); return g;
+}
+function to220(c) {
+  const g = new THREE.Group();
+  const pins = Object.values(c.pins);
+  const x = X(pins[0][0]), z0 = Z(pins[0][1]), z1 = Z(pins[2][1]), zc = (z0 + z1) / 2;
+  const body = box(4.5, 9.2, 10.2, mBlack); body.position.set(x, TOP + 4.0 + 4.6, zc); g.add(body);
+  const tab = box(1.3, 15.5, 10.2, mMetal); tab.position.set(x + 2.6, TOP + 4.0 + 7.6, zc); g.add(tab);
+  const hole = cyl(1.8, 1.4, mBlack, 20); hole.rotation.z = Math.PI / 2; hole.position.set(x + 2.6, TOP + 16.4, zc); g.add(hole);
+  for (const p of pins) { const l = box(0.8, 4.2, 0.6, mMetal); l.position.set(x, TOP + 2.1, Z(p[1])); g.add(l); }
+  return g;
+}
+const byRef = Object.fromEntries(D.comps.map(c => [c.ref, c]));
+const pv = (c) => Object.values(c.pins);
+const add = (obj, c) => { parts.add(tag(obj, `${c.ref} · ${c.val}`)); };
+
+for (const c of D.comps) {
+  const ps = pv(c);
+  switch (c.ref) {
+    case 'J1': case 'J2': case 'J3': {
+      const g = new THREE.Group();
+      const zc = (Z(ps[0][1]) + Z(ps[1][1])) / 2, x = X(ps[0][0]);
+      const b = box(7.5, 10, 10.2, M(0x2f7fd0, 0.45)); b.position.set(x - 0.8, TOP + 5, zc); g.add(b);
+      for (const p of ps) {
+        const sc = cyl(1.4, 0.6, mMetal, 18); sc.position.set(x - 0.8, TOP + 10.3, Z(p[1])); g.add(sc);
+        const sl = box(0.4, 0.3, 2.4, mBlack); sl.position.set(x - 0.8, TOP + 10.65, Z(p[1])); g.add(sl);
+        const mouth = box(0.4, 3.5, 3.5, mBlack); mouth.position.set(x - 4.6, TOP + 4.5, Z(p[1])); g.add(mouth);
+      }
+      add(g, c); break;
+    }
+    case 'F1': {
+      const g = new THREE.Group();
+      const z = Z(ps[0][1]), x0 = X(ps[0][0]), x1 = X(ps[1][0]);
+      for (const xx of [x0, x1]) { const cl = box(5, 7, 6.5, mMetal); cl.position.set(xx + (xx < x1 ? 1.5 : -1.5), TOP + 3.5, z); g.add(cl); }
+      const glass = cyl(2.6, 20, M(0xffffff, 0.05, 0, {transparent: true, opacity: 0.35}), 24);
+      glass.rotation.z = Math.PI / 2; glass.position.set((x0 + x1) / 2, TOP + 5.5, z); g.add(glass);
+      for (const xx of [x0 + 0.5, x1 - 0.5]) { const cap = cyl(2.7, 4.8, mMetal, 24); cap.rotation.z = Math.PI / 2; cap.position.set(xx + (xx < x1 - 1 ? 1.9 : -1.9), TOP + 5.5, z); g.add(cap); }
+      const wire = cyl(0.12, 12, mCopper, 6); wire.rotation.z = Math.PI / 2; wire.position.set((x0 + x1) / 2, TOP + 5.5, z); g.add(wire);
+      add(g, c); break;
+    }
+    case 'Cin': add(radialCap(ps[0], ps[1], 3.15, 11, M(0x1b2a6b, 0.4)), c); break;
+    case 'C1': add(radialCap(ps[0], ps[1], 5.0, 16, M(0x222222, 0.4)), c); break;
+    case 'C5': add(radialCap(ps[0], ps[1], 2.5, 7, M(0x1b2a6b, 0.4)), c); break;
+    case 'Cin2': case 'C6': case 'C7': case 'C3': case 'C4': add(disc(ps[0], ps[1]), c); break;
+    case 'C2a': case 'C2b': case 'C2c': case 'Cb': add(boxCap(ps[0], ps[1], 7.2, 8.5, 3.6, M(0xc23b2b, 0.35)), c); break;
+    case 'R1': case 'R2': case 'R4': case 'R5': case 'R9': {
+      const len = Math.abs(X(ps[0][0]) - X(ps[1][0])) + Math.abs(Z(ps[0][1]) - Z(ps[1][1]));
+      add(axial(ps[0], ps[1], 1.15, Math.min(6.2, len - 1.4), M(0xd8c39a, 0.55), M(0x8a5a2b, 0.5)), c); break;
+    }
+    case 'Db': add(axial(ps[1], ps[0], 1.3, 5.0, mBlack, M(0xdddddd, 0.4)), c); break;
+    case 'Ds': {  // standing DO-201: body above K, A lead bent back down
+      const g = new THREE.Group(), K = ps[0], A = ps[1];
+      const b = cyl(2.65, 9.5, mBlack, 24); b.position.set(X(K[0]), TOP + 1.2 + 4.75, Z(K[1])); g.add(b);
+      const band = cyl(2.7, 1.2, M(0xdddddd, 0.4), 24); band.position.set(X(K[0]), TOP + 2.0, Z(K[1])); g.add(band);
+      g.add(legsUp([K], 1.2));
+      const up = cyl(0.5, 12.5, mMetal, 8); up.position.set(X(A[0]), TOP + 6.25, Z(A[1])); g.add(up);
+      const top = cyl(0.5, Math.abs(Z(A[1]) - Z(K[1])), mMetal, 8); top.rotation.x = Math.PI / 2;
+      top.position.set(X(K[0]), TOP + 12.4, (Z(A[1]) + Z(K[1])) / 2); g.add(top);
+      add(g, c); break;
+    }
+    case 'L1': {  // standing toroid
+      const g = new THREE.Group(), a = ps[0], b = ps[1];
+      const cx = (X(a[0]) + X(b[0])) / 2, cz = Z(a[1]);
+      const R0 = 8.2, rr = 3.6;
+      const core = new THREE.Mesh(new THREE.TorusGeometry(R0, rr, 24, 64), M(0xf3e36a, 0.6));
+      core.position.set(cx, TOP + R0 + rr + 0.8, cz); g.add(core);
+      const n = 28;
+      for (let i = 0; i < n; i++) {
+        const t = (i / n) * Math.PI * 2;
+        const turn = new THREE.Mesh(new THREE.TorusGeometry(rr + 0.65, 0.6, 8, 20), mCopper);
+        turn.position.set(cx + Math.cos(t) * R0, TOP + R0 + rr + 0.8 + Math.sin(t) * R0, cz);
+        turn.rotation.y = Math.PI / 2; turn.rotation.x = t;
+        turn.lookAt(cx + Math.cos(t + Math.PI / 2) * 100, TOP + R0 + rr + 0.8 + Math.sin(t + Math.PI / 2) * 100, cz);
+        g.add(turn);
+      }
+      for (const p of [a, b]) { const l = cyl(0.6, 2.2, mCopper, 10); l.position.set(X(p[0]), TOP + 1.1, Z(p[1])); g.add(l); }
+      add(g, c); break;
+    }
+    case 'Q1': case 'Q2': add(to220(c), c); break;
+    case 'U1': {
+      const g = new THREE.Group();
+      const xs = ps.map(p => X(p[0])), zs = ps.map(p => Z(p[1]));
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+      const sock = box(10.2, 3, 18.5, M(0x2a2a2a, 0.7)); sock.position.set(cx, TOP + 1.5, cz); g.add(sock);
+      const ic = box(6.4, 3.4, 18.8, M(0x151515, 0.45)); ic.position.set(cx, TOP + 4.7, cz); g.add(ic);
+      for (const p of ps) { const l = box(0.5, 3.2, 1.3, mMetal); l.position.set(X(p[0]) + (X(p[0]) < cx ? 0.6 : -0.6), TOP + 4.2, Z(p[1])); g.add(l); }
+      const dot = cyl(0.7, 0.1, M(0x555555, 0.5), 16); dot.position.set(cx + 2, TOP + 6.45, Math.max(...zs) - 1.6); g.add(dot);
+      add(g, c); break;
+    }
+    case 'H1': case 'PA0': case 'PA7': {
+      const g = new THREE.Group();
+      for (const p of ps) {
+        const base = box(2.5, 2.5, 2.5, mBlack); base.position.set(X(p[0]), TOP + 1.25, Z(p[1])); g.add(base);
+        const pin = box(0.64, 9, 0.64, mGold); pin.position.set(X(p[0]), TOP + 4, Z(p[1])); g.add(pin);
+      }
+      add(g, c); break;
+    }
+  }
+}
+
+// two separate heatsinks (outside right edge)
+for (const q of [byRef.Q1, byRef.Q2]) {
+  const g = new THREE.Group();
+  const x = X(q.pins.G[0]) + 3.6, z0 = Z(q.pins.G[1]) - 2.9, z1 = Z(q.pins.S[1]) + 2.9;
+  const m = M(0xb8bcc2, 0.35, 1);
+  const base = box(2.5, 24, z1 - z0, m); base.position.set(x + 1.25, TOP + 12, (z0 + z1) / 2); g.add(base);
+  for (let i = 0; i < 4; i++) { const f = box(13, 24, 1.2, m); f.position.set(x + 7.5, TOP + 12, z0 + 0.8 + i * (z1 - z0 - 1.6) / 3); g.add(f); }
+  sink.add(tag(g, `${q.ref} heatsink · separate, must not touch the other`));
+}
+
+// top-side insulated wires
+for (const w of D.wires) {
+  const a = new THREE.Vector3(X(w.a[0]), TOP + 0.6, Z(w.a[1])), b = new THREE.Vector3(X(w.b[0]), TOP + 0.6, Z(w.b[1]));
+  const isBridge = w.name.startsWith('SW');
+  const h = isBridge ? 3.5 : 9 + Math.random() * 3;
+  const m1 = a.clone().lerp(b, 0.25), m2 = a.clone().lerp(b, 0.75);
+  m1.y = m2.y = TOP + h;
+  if (isBridge) { m1.x -= 3.2; m2.x -= 3.2; }
+  const curve = new THREE.CatmullRomCurve3([a, new THREE.Vector3(a.x, TOP + h * 0.7, a.z), m1, m2, new THREE.Vector3(b.x, TOP + h * 0.7, b.z), b]);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, isBridge ? 0.95 : 0.55, 10, false), M(new THREE.Color(w.color), 0.55));
+  wires.add(tag(tube, 'Top wire: ' + w.name));
+}
+
+// ---------- views ----------
+function view(kind) {
+  const d = 150;
+  if (kind === 'top') { cam.position.set(0, d, 0.01); }
+  else if (kind === 'bot') { cam.position.set(0, -d, 0.01); }
+  else if (kind === 'bot3') { cam.position.set(60, -95, 100); }
+  else { cam.position.set(-70, 95, 110); }
+  ctl.target.set(0, 0, 0); ctl.update();
+}
+view('iso');
+const $ = id => document.getElementById(id);
+$('bTop').onclick = () => view('top');
+$('bBot').onclick = () => view('bot');
+$('bIso').onclick = () => view('iso');
+for (const [id, grp] of [['tParts', parts], ['tWires', wires], ['tSink', sink]]) {
+  $(id).onclick = e => { grp.visible = !grp.visible; e.currentTarget.setAttribute('aria-pressed', grp.visible); };
+}
+
+// tooltip
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+R.domElement.addEventListener('pointermove', e => {
+  const r = R.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, cam);
+  const hit = ray.intersectObjects(pickables.filter(o => { let p = o; while (p) { if (p.visible === false) return false; p = p.parent; } return true; }), false)[0];
+  if (hit) { tip.textContent = hit.object.userData.label; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+  else tip.style.display = 'none';
+});
+R.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+
+function size() { const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); R.domElement.style.width = w + 'px'; R.domElement.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+const ro = new ResizeObserver(size); ro.observe(host); size();
+(function loop() { ctl.update(); R.render(S, cam); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
